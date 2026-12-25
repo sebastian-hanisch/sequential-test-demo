@@ -18,10 +18,10 @@ from seq_cumulative import cumulative_welch
 
 def test_known_group_sequential_constants():
     assert B.pocock_const(1) == pytest.approx(1.95996, abs=1e-3)
-    assert B.pocock_const(2) == pytest.approx(2.178, abs=2e-3)       # veröffentlicht: 2,178
-    assert B.pocock_const(5) == pytest.approx(2.413, abs=2e-3)       # veröffentlicht: 2,413
+    assert B.pocock_const(2) == pytest.approx(2.178, abs=2e-3)       # Tabelle: University of Washington, Modul 13, Lecture 4
+    assert B.pocock_const(5) == pytest.approx(2.413, abs=2e-3)       # ebenda
     c, _ = B.obf_const(5)
-    assert c == pytest.approx(2.040, abs=2e-3)                       # veröffentlicht: 2,040
+    assert c == pytest.approx(2.040, abs=2e-3)                       # ebenda
     c10, _ = B.obf_const(10)
     assert c10 == pytest.approx(2.087, abs=3e-3)
 
@@ -54,6 +54,13 @@ def test_lan_demets_spends_the_planned_budget():
     assert cum[-1] == pytest.approx(0.05, abs=1e-3)
     mask = np.isfinite(c)
     assert np.all(np.abs(cum[mask] - target[mask]) < 2e-3)
+
+
+def test_lan_demets_first_bound_total_rate_versus_per_side():
+    # Text in README und App: erste von 5 Grenzen 4,383 (gesamte 5 % in der Funktion) gegen 4,877 (je Seite 2,5 %)
+    per_side = lambda t, alpha: 2 * B.spend_obf(t, alpha / 2)
+    assert B.lan_demets(5)[0] == pytest.approx(4.383, abs=1e-3)
+    assert B.lan_demets(5, spend=per_side)[0] == pytest.approx(4.877, abs=1e-3)
 
 
 def test_precomputed_boundaries_equal_a_fresh_computation():

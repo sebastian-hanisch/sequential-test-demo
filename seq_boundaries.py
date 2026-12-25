@@ -1,4 +1,4 @@
-"""Gruppensequentielle Grenzen numerisch (rekursive Integration nach Armitage, McPherson und Rowe), nichts aus Tabellen.
+"""Gruppensequentielle Grenzen numerisch (rekursive Integration der Teilsummendichte), nichts aus Tabellen.
 
 Modell unter H0: Z_k = S_k / sqrt(k), S_k = Summe von k unabhängigen N(0,1)-Zuwächsen (gleich lange Abschnitte,
 Informationszeit t_k = k/K). Zweiseitige Grenze c_k: Stopp, sobald |Z_k| >= c_k. Die Dichte der Teilsumme liegt auf einem Gitter,
@@ -66,7 +66,8 @@ def obf_const(K, alpha=0.05, h=H):
 
 
 def spend_obf(t, alpha=0.05):
-    """Ausgabefunktion vom O'Brien-Fleming-Typ (Lan und DeMets 1983): 2 - 2 Phi(z_{alpha/2} / sqrt(t))."""
+    """Ausgabefunktion vom O'Brien-Fleming-Typ (Lan und DeMets 1983): 2 - 2 Phi(z_{alpha/2} / sqrt(t)).
+    Die Demo setzt für alpha die gesamte zweiseitige Rate ein; gsDesign setzt je Seite alpha/2 ein (siehe README)."""
     return 2.0 * (1.0 - stats.norm.cdf(stats.norm.ppf(1.0 - alpha / 2.0) / np.sqrt(t)))
 
 

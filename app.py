@@ -89,7 +89,7 @@ with st.expander("So funktionieren die sechs Regeln", expanded=True):
 - **Naiv:** Stopp, sobald p unter 0,05. Jeder Blick hat 5 % Fehlalarmchance; über viele Blicke wird daraus ein Vielfaches.
 - **Pocock:** an jedem Blick dieselbe, strengere Grenze (so gewählt, dass die Gesamtrate 5 % bleibt).
 - **O'Brien-Fleming:** am Anfang sehr streng, am Ende fast wie der feste Test; kostet fast keine Teststärke.
-- **Lan-DeMets:** gibt das Fehlalarm-Budget nach einer Alpha-Spending-Funktion aus; Zahl und Zeitpunkt der Blicke dürfen sich ändern.
+- **Lan-DeMets:** gibt das Fehlalarm-Budget nach einer Alpha-Spending-Funktion aus; Zahl und Zeitpunkt der Blicke dürfen sich ändern, solange das nicht von den bisherigen Ergebnissen abhängt.
 - **mSPRT:** ein „jederzeit gültiger“ Test, der nach jedem einzelnen Fenster erlaubt ist; Preis ist Teststärke. Er darf erst ab
   10 Fenstern je Arm entscheiden, weil die geschätzte Streuung vorher zu unsicher ist.
 - **Bayes:** stoppt, sobald die Wahrscheinlichkeit „B ist besser“ über 95 % liegt (flache Vorannahme). Das klingt nach einem
@@ -215,7 +215,7 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Die Blicke sind vorher festgelegt** (Pocock, O'Brien-Fleming) | Wer nach Belieben hinsieht, braucht die Alpha-Spending-Funktion (Lan-DeMets) oder den mSPRT; die Konstanten gelten nur für die geplanten Blicke. | (dieses Stück) |
+| **Die Blicke sind vorher festgelegt** (Pocock, O'Brien-Fleming) | Wer sie nicht vorher festlegen kann, braucht die Alpha-Spending-Funktion (Lan-DeMets; die Wahl der Blicke darf nicht von den Ergebnissen abhängen) oder den mSPRT; die Konstanten gelten nur für die geplanten Blicke. | (dieses Stück) |
 | **Früh stoppen ist nicht schlimm** | Die Schätzung beim frühen Stopp ist zu groß; wer nach dem Stopp den Effekt berichtet, berichtet zu viel. | (dieses Stück) |
 | **Ein Test, eine Kennzahl** | Mehrere Kennzahlen mit je mehreren Blicken vervielfachen die Chancen auf Zufallstreffer. | Viele Kennzahlen: Mehrfachtests und Gewinnerfluch |
 | **Die Einheiten sind unabhängig und gleichartig** | Verhältniskennzahlen und Cluster machen die Statistik bei jedem Blick unsicherer. | Verhältniskennzahlen und Cluster |
@@ -261,12 +261,14 @@ $S_k = \sum_{j \le k} \xi_j$ bestimmt (Normalzuwächse). Auf die Welch-Statistik
 $z_k = \Phi^{-1}(1 - p_k/2)$.
 
 **Lan-DeMets.** Eine Alpha-Spending-Funktion $\alpha^*(t)$ legt das bis zum Zeitpunkt $t$ ausgegebene Fehlalarm-Budget fest; hier
-$\alpha^*(t) = 2 - 2\Phi(z_{\alpha/2}/\sqrt t)$ (O'Brien-Fleming-Typ). Die Grenze am Blick $k$ ergibt sich aus dem noch
-verfügbaren Budget (Lan und DeMets 1983).
+$\alpha^*(t) = 2 - 2\Phi(z_{\alpha/2}/\sqrt t)$ (O'Brien-Fleming-Typ, nach Lan und DeMets 1983). Die Grenze am Blick $k$ wird so
+gewählt, dass bis dahin insgesamt $\alpha^*(k/K)$ ausgegeben ist. Die Demo setzt für $\alpha$ die gesamte zweiseitige Rate 5 % ein.
+Die Bibliothek gsDesign setzt je Seite 2,5 % ein; bei $K = 5$ ist die erste Grenze dann 4,877 statt 4,383. Beide Funktionen geben
+am Ende 5 % aus, die der Demo gibt früher mehr davon frei.
 
 **mSPRT.** Mit Mischung $\theta \sim N(0, \tau^2)$ und Varianz der Differenz $V_n$:
 $\Lambda_n = \sqrt{V_n/(V_n + \tau^2)}\,\exp\bigl(\tau^2 \hat\theta_n^2 / (2 V_n (V_n + \tau^2))\bigr)$. Der
-jederzeit gültige p-Wert ist $\min(1, 1/\Lambda)$ in Laufmittel-Minimum; stoppe bei $\Lambda \ge 1/\alpha$ (Ville-Ungleichung).
+jederzeit gültige p-Wert ist das laufende Minimum von $\min(1, 1/\Lambda_n)$; stoppe bei $\Lambda_n \ge 1/\alpha$ (Ville-Ungleichung).
 Die Gültigkeit ist exakt für bekannte Normalvarianz; mit geschätzter Varianz hier empirisch geprüft (Anlauf von 10 Fenstern je Arm).
 
 **Bayes.** Flache Vorannahme, Normalnäherung: $P(\Delta > 0 \mid \text{Daten}) = \Phi(\hat\Delta/\widehat{SE})$. Die Regel „stoppe bei

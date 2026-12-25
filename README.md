@@ -22,7 +22,10 @@ der Schätzung?
   - *Naiv:* Stopp bei p unter 0,05.
   - *Pocock:* dieselbe Grenze an jedem Blick (Konstante so, dass die Gesamtrate 5 % ist).
   - *O'Brien-Fleming:* c_k = C·√(K/k).
-  - *Lan-DeMets:* Alpha-Spending-Funktion 2 − 2Φ(z/√t) (O'Brien-Fleming-Typ).
+  - *Lan-DeMets:* Alpha-Spending-Funktion 2 − 2Φ(z/√t) (O'Brien-Fleming-Typ). **Abweichung von gängiger Software:** Die Demo setzt für z die
+    gesamte zweiseitige Rate 5 % ein. Die Bibliothek gsDesign und die Kursfolien der University of Washington setzen je Seite 2,5 % ein; bei
+    5 gleichmäßigen Blicken ist die erste Grenze dann 4,877 statt 4,383 (mit den Funktionen der Demo nachgerechnet). Beide Funktionen geben am
+    Ende 5 % aus, die der Demo gibt früher mehr davon frei.
   - *mSPRT:* jederzeit gültiger Test (Mischung N(0, τ²) mit τ = 2 Prozentpunkte, nach jedem Fenster, Anlauf 10 Fenster je Arm).
   - *Bayes:* stoppt bei P(B besser) über 95 % (flache Vorannahme, Normalnäherung).
 - **Grenzen** (`seq_boundaries.py`): rekursive Integration der Dichte der Teilsumme (Faltung per FFT), nichts aus Tabellen;
@@ -33,7 +36,7 @@ der Schätzung?
 
 ## Befunde (gemessen, keine Behauptungen)
 
-Alle Zahlen stehen in `tests/test_claims.py` (3 000 Experimente je Zelle, Fehler der Raten höchstens 0,8 Prozentpunkte).
+Alle Zahlen stehen in `tests/test_claims.py` (3 000 Experimente je Zelle; der Standardfehler einer Rate beträgt dabei bis zu 0,9 Prozentpunkte).
 
 | Frage | Befund |
 |---|---|
@@ -48,8 +51,8 @@ Alle Zahlen stehen in `tests/test_claims.py` (3 000 Experimente je Zelle, Fehler
 ## Befunde und Korrekturen gegenüber dem Plan
 
 - **Die Zahlen der Vorab-Messreihe (Gate) stimmen in der Größenordnung:** dort 13,2 % bei 5 Blicken, 30,4 % bei täglichem
-  Hinsehen über 100 Tage. Die Konstanten sind selbst gerechnet und decken sich mit den üblicherweise genannten Werten (aus dem Gedächtnis, die Tabelle
-  ist hier nicht nachgeschlagen); geprüft sind sie gegen Monte-Carlo-Pfade.
+  Hinsehen über 100 Tage. Die Konstanten sind selbst gerechnet, gegen Monte-Carlo-Pfade geprüft und gleichen den Tabellenwerten der Kursfolien
+  der University of Washington (Pocock 2,178 bei 2 und 2,413 bei 5 Blicken, O'Brien-Fleming 2,040 bei 5 und 2,087 bei 10 Blicken).
 - **Der mSPRT braucht einen Anlauf.** Mit geschätzter Streuung schon ab 2 Fenstern ist er nicht gültig; die Messreihe vorab
   fand 6,6 bis 11,4 % Fehlalarm. Mit 10 Fenstern Anlauf bleibt er konservativ (hier 3 % oder weniger). Das ist ein Befund der
   Vorab-Messreihe auf dem Gate, hier nur mit Anlauf gemessen.
@@ -62,7 +65,7 @@ Alle Zahlen stehen in `tests/test_claims.py` (3 000 Experimente je Zelle, Fehler
 
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Die Blicke sind vorher festgelegt** (Pocock, O'Brien-Fleming) | Wer nach Belieben hinsieht, braucht die Alpha-Spending-Funktion (Lan-DeMets) oder den mSPRT. | (dieses Stück) |
+| **Die Blicke sind vorher festgelegt** (Pocock, O'Brien-Fleming) | Wer sie nicht vorher festlegen kann, braucht die Alpha-Spending-Funktion (Lan-DeMets; die Wahl der Blicke darf nicht von den Ergebnissen abhängen) oder den mSPRT. | (dieses Stück) |
 | **Früh stoppen ist nicht schlimm** | Die Schätzung beim Stopp ist zu groß. | (dieses Stück) |
 | **Ein Test, eine Kennzahl** | Mehrere Kennzahlen mit je mehreren Blicken vervielfachen die Zufallstreffer. | Viele Kennzahlen: Mehrfachtests und Gewinnerfluch |
 | **Einheiten unabhängig und gleichartig** | Verhältniskennzahlen und Cluster machen die Statistik bei jedem Blick unsicherer. | Verhältniskennzahlen und Cluster |
@@ -77,6 +80,15 @@ je Arm; die Dauer ist in Fenstern gezählt, nicht in Wochen.
 Ein Pilotbetrieb läuft nicht „bis zum Ende“: Entscheider sehen laufend hin und möchten bei klarem Ergebnis umstellen. Die
 Demo zeigt, welche Regel das erlaubt, ohne die Fehlalarmrate zu sprengen, und was sie an Dauer spart.
 
+## Literatur
+
+- Lakens, D.: *Improving Your Statistical Inferences*, [Kap. 10, Sequential analysis](https://lakens.github.io/statistical_inferences/10-sequential.html):
+  Fehlalarme beim wiederholten Testen (nach Armitage, McPherson und Rowe 1969), Pocock, O'Brien-Fleming, Alpha Spending nach Lan und DeMets (1983).
+  Die Originalarbeiten sind hier danach zitiert.
+- University of Washington, Summer Institutes, Modul 13: [Lecture 4, Interim Monitoring: Efficacy](https://si.biostat.washington.edu/sites/default/files/modules/SISCER_Mod13_Day2.pdf):
+  Tabellen der Grenzkonstanten und die Lan-DeMets-Funktion mit 2,5 % je Seite.
+- Anderson, K.: gsDesign, [Seite sfLDOF](https://keaven.github.io/gsDesign/reference/sfLDOF.html): die Lan-DeMets-Funktion vom O'Brien-Fleming-Typ.
+
 ## Verwandte Demos im Portfolio
 
 - [ab-test-demo](https://github.com/sebastian-hanisch/ab-test-demo), [test-power-demo](https://github.com/sebastian-hanisch/test-power-demo),
@@ -87,8 +99,8 @@ Demo zeigt, welche Regel das erlaubt, ohne die Fehlalarmrate zu sprengen, und wa
 
 ## Verifikation
 
-- **Grenzen** (`tests/test_oracle_sequential_test.py`): Konstanten gegen die üblicherweise genannten Werte (2,178; 2,413; 2,040; 2,087; aus dem
-  Gedächtnis), gegen Monte-Carlo-Pfade, Lan-DeMets gibt das geplante Budget aus, Fehlalarm des naiven Hinsehens gegen die Integration
+- **Grenzen** (`tests/test_oracle_sequential_test.py`): Konstanten gegen die Tabellenwerte der Kursfolien der University of Washington
+  (2,178; 2,413; 2,040; 2,087), gegen Monte-Carlo-Pfade, Lan-DeMets gibt das geplante Budget aus, Fehlalarm des naiven Hinsehens gegen die Integration
   (8,3 / 14,2 / 19,3 %).
 - **Statistik:** Welch-Test nach jedem Fenster gegen `scipy.stats.ttest_ind` auf jedem Präfix; mSPRT-Quotient von Hand und
   gegen die numerische Integration der Mischung; Gültigkeit des mSPRT auf Normaldaten.
@@ -115,7 +127,8 @@ Demo zeigt, welche Regel das erlaubt, ohne die Fehlalarmrate zu sprengen, und wa
 ## Bewusst nicht umgesetzt
 
 - **Einseitige Tests** und **Futility-Stopp** (früh aufgeben, wenn kein Effekt mehr möglich ist): nicht gebaut.
-- **Ungleich verteilte Blicke und Korrekturen für Verhältniskennzahlen:** Lan-DeMets kann es, die Demo zeigt gleichmäßige Blicke.
+- **Ungleich verteilte Blicke:** Lan-DeMets kann sie, die Demo zeigt gleichmäßige Blicke.
+- **Korrekturen für Verhältniskennzahlen:** nicht gebaut.
 - **Informative Vorannahmen für die Bayes'sche Regel:** nicht gebaut.
 - **Konfidenzintervalle nach sequentiellem Stopp** (bias-adjustierte Schätzer): nur die Überschätzung ist gezeigt.
 
